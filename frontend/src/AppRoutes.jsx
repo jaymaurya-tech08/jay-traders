@@ -1,0 +1,65 @@
+
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+} from "react-router-dom";
+
+import App from "./App";
+import Login from "./pages/auth/Login";
+import Register from "./pages/auth/Register";
+import ForgotPassword from "./pages/auth/ForgotPassword";
+import ResetPassword from "./pages/auth/ResetPassword";
+import VerifyEmail from "./pages/auth/VerifyEmail";
+import Profile from "./pages/customer/Profile";
+
+import ProtectedRoute from "./components/auth/ProtectedRoute";
+
+function AppRoutes() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        {/* Storefront */}
+        <Route path="/" element={<App />} />
+
+        {/* Public authentication pages */}
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route
+          path="/reset-password/:uid/:token"
+          element={<ResetPassword />}
+        />
+        <Route
+          path="/verify-email/:uid/:token"
+          element={<VerifyEmail />}
+        />
+
+        {/* Protected customer pages */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/account" element={<Profile />} />
+        </Route>
+
+        {/* Not found */}
+        <Route
+          path="*"
+          element={
+            <div className="flex min-h-screen items-center justify-center">
+              <div className="text-center">
+                <h1 className="text-4xl font-bold text-brand">404</h1>
+                <p className="mt-2 text-text-secondary">
+                  Page not found.
+                </p>
+                <a href="/" className="mt-4 inline-block font-semibold text-accent">
+                  Return Home
+                </a>
+              </div>
+            </div>
+          }
+        />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+export default AppRoutes;

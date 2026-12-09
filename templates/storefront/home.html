@@ -1,0 +1,336 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JAY TRADERS | Your Trusted Shopping Store</title>
+    <meta name="description" content="Discover quality products at JAY TRADERS. Shop a wide range of products at great prices.">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            color: #172033;
+            background: #f7f8fa;
+        }
+
+        .topbar {
+            background: #14213d;
+            color: white;
+            text-align: center;
+            padding: 9px 15px;
+            font-size: 13px;
+        }
+
+        .header {
+            background: white;
+            padding: 20px 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #e8eaf0;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 800;
+            color: #14213d;
+            text-decoration: none;
+            letter-spacing: 1px;
+        }
+
+        .logo span {
+            color: #fca311;
+        }
+
+        .search {
+            flex: 1;
+            max-width: 520px;
+            display: flex;
+        }
+
+        .search input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #d9deea;
+            border-radius: 6px 0 0 6px;
+            outline: none;
+        }
+
+        .search button {
+            padding: 12px 20px;
+            border: none;
+            background: #fca311;
+            color: #14213d;
+            font-weight: bold;
+            border-radius: 0 6px 6px 0;
+            cursor: pointer;
+        }
+
+        .header-links a {
+            color: #172033;
+            text-decoration: none;
+            margin-left: 18px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .navbar {
+            background: #14213d;
+            padding: 14px 6%;
+            display: flex;
+            gap: 28px;
+            flex-wrap: wrap;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .hero {
+            margin: 30px auto;
+            width: 88%;
+            min-height: 340px;
+            padding: 55px;
+            border-radius: 14px;
+            background: linear-gradient(120deg, #14213d, #263f68);
+            color: white;
+            display: flex;
+            align-items: center;
+        }
+
+        .hero-content {
+            max-width: 600px;
+        }
+
+        .hero small {
+            color: #fca311;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .hero h1 {
+            font-size: clamp(32px, 5vw, 48px);
+            margin: 18px 0;
+            line-height: 1.15;
+        }
+
+        .hero p {
+            color: #e0e7f1;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .shop-btn {
+            display: inline-block;
+            background: #fca311;
+            color: #14213d;
+            text-decoration: none;
+            padding: 13px 25px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .section {
+            width: 88%;
+            margin: 45px auto;
+        }
+
+        .section h2 {
+            font-size: 27px;
+            margin-bottom: 10px;
+        }
+
+        .section-intro {
+            color: #6b7280;
+            margin-bottom: 24px;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .category-card {
+            background: white;
+            border: 1px solid #e8eaf0;
+            border-radius: 10px;
+            padding: 28px 15px;
+            text-align: center;
+        }
+
+        .category-icon {
+            font-size: 35px;
+            margin-bottom: 12px;
+        }
+
+        .category-card h3 {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .category-card p {
+            color: #737b8c;
+            font-size: 13px;
+        }
+
+        .footer {
+            margin-top: 65px;
+            background: #14213d;
+            color: white;
+            padding: 40px 6%;
+            text-align: center;
+        }
+
+        .footer p {
+            color: #cbd5e1;
+            margin-top: 12px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 750px) {
+            .header {
+                padding: 18px 5%;
+            }
+
+            .search {
+                order: 3;
+                flex-basis: 100%;
+                max-width: none;
+            }
+
+            .header-links a {
+                margin-left: 10px;
+            }
+
+            .navbar {
+                gap: 16px;
+                padding: 14px 5%;
+            }
+
+            .hero {
+                width: 92%;
+                padding: 35px 25px;
+                min-height: 300px;
+            }
+
+            .section {
+                width: 92%;
+            }
+
+            .category-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 400px) {
+            .category-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="topbar">
+        Welcome to JAY TRADERS — Quality Products, Trusted Service
+    </div>
+
+    <header class="header">
+        <a href="/" class="logo">JAY <span>TRADERS</span></a>
+
+        <form class="search" action="#" method="get">
+            <input type="search" name="q" placeholder="Search products...">
+            <button type="submit">Search</button>
+        </form>
+
+        <div class="header-links">
+            <a href="#">My Account</a>
+            <a href="#">Cart (0)</a>
+        </div>
+    </header>
+
+    <nav class="navbar">
+        <a href="/">Home</a>
+        <a href="#categories">Categories</a>
+        <a href="#about">About Us</a>
+        <a href="#contact">Contact</a>
+    </nav>
+
+    <main>
+        <section class="hero">
+            <div class="hero-content">
+                <small>WELCOME TO JAY TRADERS</small>
+                <h1>Quality Products.<br>Reliable Shopping.</h1>
+                <p>
+                    Explore a wide range of products selected with care.
+                    Find what you need with a simple and convenient shopping experience.
+                </p>
+                <a href="#categories" class="shop-btn">Explore Products</a>
+            </div>
+        </section>
+
+        <section class="section" id="categories">
+            <h2>Shop by Category</h2>
+            <p class="section-intro">
+                Explore our product collections.
+            </p>
+
+            <div class="category-grid">
+                <div class="category-card">
+                    <div class="category-icon">📱</div>
+                    <h3>Electronics</h3>
+                    <p>Explore electronic products</p>
+                </div>
+
+                <div class="category-card">
+                    <div class="category-icon">🏠</div>
+                    <h3>Home & Living</h3>
+                    <p>Products for everyday living</p>
+                </div>
+
+                <div class="category-card">
+                    <div class="category-icon">👕</div>
+                    <h3>Fashion</h3>
+                    <p>Discover clothing and accessories</p>
+                </div>
+
+                <div class="category-card">
+                    <div class="category-icon">🛍️</div>
+                    <h3>More Products</h3>
+                    <p>Explore more collections</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="about">
+            <h2>About JAY TRADERS</h2>
+            <p class="section-intro">
+                JAY TRADERS aims to make shopping simple, convenient,
+                and reliable by bringing a variety of products together
+                in one place.
+            </p>
+        </section>
+    </main>
+
+    <footer class="footer" id="contact">
+        <h2>JAY TRADERS</h2>
+        <p>Your trusted destination for quality products.</p>
+        <p>© {% now "Y" %} JAY TRADERS. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>

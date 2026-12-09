@@ -1,0 +1,15 @@
+from django.contrib import admin
+from django.urls import path, include
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+
+    # Existing storefront
+    path('', include('apps.storefront.urls')),
+
+    # Existing general API
+    path('api/', include('apps.api.urls')),
+
+    # Customer authentication API
+    path('api/auth/', include('apps.accounts.urls')),
+]
