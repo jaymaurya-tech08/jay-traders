@@ -14,7 +14,8 @@ import VerifyEmail from "./pages/auth/VerifyEmail";
 import Profile from "./pages/customer/Profile";
 
 import ProtectedRoute from "./components/auth/ProtectedRoute";
-
+import Shop from "./pages/storefront/Shop";
+import ProductDetail from "./pages/storefront/ProductDetail";
 function AppRoutes() {
   return (
     <BrowserRouter>
@@ -39,6 +40,8 @@ function AppRoutes() {
         <Route element={<ProtectedRoute />}>
           <Route path="/account" element={<Profile />} />
         </Route>
+        <Route path="/shop" element={<Shop />} />
+<Route path="/product/:slug" element={<ProductDetail />} />
 
         {/* Not found */}
         <Route
