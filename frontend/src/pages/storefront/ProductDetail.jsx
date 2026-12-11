@@ -485,7 +485,7 @@ function ProductDetail() {
               {[1, 2, 3, 4].map((item) => (
                 <div
                   key={item}
-                  className="aspect-[4/5] animate-pulse rounded-2xl bg-gray-200"
+                  className="aspect-4/5 animate-pulse rounded-2xl bg-gray-200"
                 />
               ))}
             </div>

@@ -1,12 +1,22 @@
 
 import { useEffect, useState } from "react";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import {
+  Search,
+  SlidersHorizontal,
+  X,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
+
 import ProductCard from "../../components/shop/ProductCard";
+
 import {
   getProducts,
   getCategories,
   getBrands,
 } from "../../services/catalog";
+
+const PAGE_SIZE = 12;
 
 export default function Shop() {
   const [products, setProducts] = useState([]);
@@ -16,11 +26,20 @@ export default function Shop() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [brand, setBrand] = useState("");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
+  const [featured, setFeatured] = useState(false);
   const [ordering, setOrdering] = useState("-created_at");
+
+  const [page, setPage] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const totalPages = Math.ceil(totalCount / PAGE_SIZE);
+
+  // Load categories and brands
   useEffect(() => {
     const loadOptions = async () => {
       try {
@@ -29,8 +48,17 @@ export default function Shop() {
           getBrands(),
         ]);
 
-        setCategories(categoryData);
-        setBrands(brandData);
+        setCategories(
+          Array.isArray(categoryData)
+            ? categoryData
+            : categoryData.results || []
+        );
+
+        setBrands(
+          Array.isArray(brandData)
+            ? brandData
+            : brandData.results || []
+        );
       } catch (err) {
         console.error("Catalogue options error:", err);
       }
@@ -39,29 +67,59 @@ export default function Shop() {
     loadOptions();
   }, []);
 
+  // Load products whenever filters or page change
   useEffect(() => {
     let cancelled = false;
 
     const loadProducts = async () => {
+      if (
+        minPrice !== "" &&
+        maxPrice !== "" &&
+        Number(minPrice) > Number(maxPrice)
+      ) {
+        setProducts([]);
+        setTotalCount(0);
+        setError("Minimum price cannot exceed maximum price.");
+        setLoading(false);
+        return;
+      }
+
       setLoading(true);
       setError("");
 
       try {
-        const params = { ordering };
+        const params = {
+          page,
+          page_size: PAGE_SIZE,
+          ordering,
+        };
 
         if (search.trim()) params.search = search.trim();
         if (category) params.category = category;
         if (brand) params.brand = brand;
+        if (minPrice !== "") params.min_price = minPrice;
+        if (maxPrice !== "") params.max_price = maxPrice;
+        if (featured) params.featured = "true";
 
         const data = await getProducts(params);
 
         if (!cancelled) {
-          setProducts(Array.isArray(data) ? data : data.results || []);
+          // Paginated Django REST Framework response
+          if (Array.isArray(data)) {
+            setProducts(data);
+            setTotalCount(data.length);
+          } else {
+            setProducts(data.results || []);
+            setTotalCount(data.count || 0);
+          }
         }
       } catch (err) {
         if (!cancelled) {
+          setProducts([]);
+          setTotalCount(0);
           setError(
             err.response?.data?.detail ||
+              err.response?.data?.price?.[0] ||
               "Unable to load products. Please try again."
           );
         }
@@ -70,24 +128,49 @@ export default function Shop() {
       }
     };
 
-    const timer = setTimeout(loadProducts, 300);
+    const timer = setTimeout(loadProducts, 350);
 
     return () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [search, category, brand, ordering]);
+  }, [
+    search,
+    category,
+    brand,
+    minPrice,
+    maxPrice,
+    featured,
+    ordering,
+    page,
+  ]);
 
   const clearFilters = () => {
     setSearch("");
     setCategory("");
     setBrand("");
+    setMinPrice("");
+    setMaxPrice("");
+    setFeatured(false);
     setOrdering("-created_at");
+    setPage(1);
   };
+
+  const updateFilter = (setter, value) => {
+    setter(value);
+    setPage(1);
+  };
+
+  const firstItem =
+    totalCount === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
+
+  const lastItem = Math.min(page * PAGE_SIZE, totalCount);
 
   return (
     <main className="min-h-screen bg-[#fafafa]">
-      <section className="bg-[#111827] px-5 py-16 text-white md:py-24">
+
+      {/* Shop hero */}
+      <section className="bg-brand px-5 py-16 text-white md:py-24">
         <div className="mx-auto max-w-7xl">
           <p className="mb-4 text-xs font-bold uppercase tracking-[0.3em] text-gray-400">
             JAY TRADERS COLLECTION
@@ -100,52 +183,67 @@ export default function Shop() {
           </h1>
 
           <p className="mt-5 max-w-xl text-sm leading-7 text-gray-300 md:text-base">
-            Explore our collection of carefully selected products and discover
-            something you'll love.
+            Explore our collection of carefully selected products
+            and discover something you'll love.
           </p>
         </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-5 py-10 md:py-14">
+
+        {/* Heading and search */}
         <div className="mb-8 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-gray-400">
               Explore our store
             </p>
+
             <h2 className="mt-2 text-3xl font-bold text-gray-950">
               All Products
             </h2>
+
             <p className="mt-2 text-sm text-gray-500">
-              {products.length} products found
+              {loading
+                ? "Loading products..."
+                : `${totalCount} products found`}
             </p>
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row">
             <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 sm:min-w-64">
               <Search size={18} className="text-gray-400" />
+
               <input
                 type="search"
                 placeholder="Search products..."
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) =>
+                  updateFilter(setSearch, e.target.value)
+                }
                 className="w-full bg-transparent text-sm outline-none"
               />
             </div>
 
             <select
               value={ordering}
-              onChange={(e) => setOrdering(e.target.value)}
+              onChange={(e) =>
+                updateFilter(setOrdering, e.target.value)
+              }
               className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none"
             >
               <option value="-created_at">Newest first</option>
+              <option value="created_at">Oldest first</option>
               <option value="price">Price: Low to High</option>
               <option value="-price">Price: High to Low</option>
               <option value="name">Name: A to Z</option>
+              <option value="-name">Name: Z to A</option>
             </select>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[230px_1fr]">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[240px_1fr]">
+
+          {/* Sidebar filters */}
           <aside className="h-fit rounded-2xl border border-gray-200 bg-white p-5">
             <div className="mb-5 flex items-center justify-between">
               <h3 className="flex items-center gap-2 font-bold text-gray-900">
@@ -161,12 +259,15 @@ export default function Shop() {
               </button>
             </div>
 
+            {/* Categories */}
             <div className="border-t border-gray-100 py-5">
-              <h4 className="mb-3 text-sm font-semibold">Categories</h4>
+              <h4 className="mb-3 text-sm font-semibold">
+                Categories
+              </h4>
 
               <div className="space-y-3">
                 <button
-                  onClick={() => setCategory("")}
+                  onClick={() => updateFilter(setCategory, "")}
                   className={`block text-left text-sm ${
                     !category
                       ? "font-bold text-black"
@@ -179,7 +280,9 @@ export default function Shop() {
                 {categories.map((item) => (
                   <button
                     key={item.id}
-                    onClick={() => setCategory(item.slug)}
+                    onClick={() =>
+                      updateFilter(setCategory, item.slug)
+                    }
                     className={`block text-left text-sm ${
                       category === item.slug
                         ? "font-bold text-black"
@@ -192,15 +295,21 @@ export default function Shop() {
               </div>
             </div>
 
+            {/* Brands */}
             <div className="border-t border-gray-100 py-5">
-              <h4 className="mb-3 text-sm font-semibold">Brands</h4>
+              <h4 className="mb-3 text-sm font-semibold">
+                Brands
+              </h4>
 
               <select
                 value={brand}
-                onChange={(e) => setBrand(e.target.value)}
+                onChange={(e) =>
+                  updateFilter(setBrand, e.target.value)
+                }
                 className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none"
               >
                 <option value="">All Brands</option>
+
                 {brands.map((item) => (
                   <option key={item.id} value={item.slug}>
                     {item.name}
@@ -208,8 +317,57 @@ export default function Shop() {
                 ))}
               </select>
             </div>
+
+            {/* Price range */}
+            <div className="border-t border-gray-100 py-5">
+              <h4 className="mb-3 text-sm font-semibold">
+                Price Range (₹)
+              </h4>
+
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  placeholder="Min"
+                  value={minPrice}
+                  onChange={(e) =>
+                    updateFilter(setMinPrice, e.target.value)
+                  }
+                  className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-gray-900"
+                />
+
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  placeholder="Max"
+                  value={maxPrice}
+                  onChange={(e) =>
+                    updateFilter(setMaxPrice, e.target.value)
+                  }
+                  className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-gray-900"
+                />
+              </div>
+            </div>
+
+            {/* Featured */}
+            <div className="border-t border-gray-100 py-5">
+              <label className="flex cursor-pointer items-center gap-3 text-sm font-medium text-gray-700">
+                <input
+                  type="checkbox"
+                  checked={featured}
+                  onChange={(e) =>
+                    updateFilter(setFeatured, e.target.checked)
+                  }
+                  className="h-4 w-4 accent-black"
+                />
+                Featured products only
+              </label>
+            </div>
           </aside>
 
+          {/* Product results */}
           <div>
             {error && (
               <div className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
@@ -219,30 +377,103 @@ export default function Shop() {
 
             {loading ? (
               <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-                {[1, 2, 3, 4, 5, 6].map((item) => (
+                {Array.from({ length: 6 }).map((_, index) => (
                   <div
-                    key={item}
-                    className="aspect-[4/5] animate-pulse rounded-2xl bg-gray-200"
+                    key={index}
+                    className="aspect-4/5 animate-pulse rounded-2xl bg-gray-200"
                   />
                 ))}
               </div>
             ) : products.length > 0 ? (
-              <div className="grid grid-cols-2 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {products.map((product) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
-              </div>
+              <>
+                <div className="mb-5 flex items-center justify-between text-xs text-gray-500">
+                  <span>
+                    Showing {firstItem}–{lastItem} of {totalCount}
+                  </span>
+
+                  <span>
+                    Page {page} of {Math.max(totalPages, 1)}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                  {products.map((product) => (
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                    />
+                  ))}
+                </div>
+
+                {/* Pagination */}
+                {totalPages > 1 && (
+                  <div className="mt-12 flex flex-wrap items-center justify-center gap-2">
+                    <button
+                      disabled={page <= 1}
+                      onClick={() => setPage((current) => current - 1)}
+                      className="flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-700 transition hover:border-gray-900 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <ChevronLeft size={16} />
+                      Previous
+                    </button>
+
+                    {Array.from(
+                      { length: totalPages },
+                      (_, index) => index + 1
+                    )
+                      .filter(
+                        (number) =>
+                          number === 1 ||
+                          number === totalPages ||
+                          Math.abs(number - page) <= 1
+                      )
+                      .map((number, index, visiblePages) => (
+                        <span key={number} className="contents">
+                          {index > 0 &&
+                            number - visiblePages[index - 1] > 1 && (
+                              <span className="px-1 text-gray-400">
+                                ...
+                              </span>
+                            )}
+
+                          <button
+                            onClick={() => setPage(number)}
+                            className={`h-11 min-w-11 rounded-lg border px-3 text-sm font-bold transition ${
+                              page === number
+                                ? "border-gray-950 bg-gray-950 text-white"
+                                : "border-gray-200 bg-white text-gray-700 hover:border-gray-900"
+                            }`}
+                          >
+                            {number}
+                          </button>
+                        </span>
+                      ))}
+
+                    <button
+                      disabled={page >= totalPages}
+                      onClick={() => setPage((current) => current + 1)}
+                      className="flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-700 transition hover:border-gray-900 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      Next
+                      <ChevronRight size={16} />
+                    </button>
+                  </div>
+                )}
+              </>
             ) : (
               <div className="rounded-2xl border border-dashed border-gray-300 bg-white px-5 py-20 text-center">
                 <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-gray-100">
                   <X size={20} className="text-gray-500" />
                 </div>
+
                 <h3 className="text-lg font-bold text-gray-900">
                   No products found
                 </h3>
+
                 <p className="mt-2 text-sm text-gray-500">
                   Try changing your search or filters.
                 </p>
+
                 <button
                   onClick={clearFilters}
                   className="mt-5 rounded-xl bg-gray-900 px-5 py-3 text-sm font-semibold text-white"
