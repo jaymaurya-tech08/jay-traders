@@ -1,4 +1,5 @@
-
+from django import forms
+from cloudinary import uploader
 from django.contrib import admin
 from .models import (
     Category,
@@ -21,6 +22,38 @@ class BrandAdmin(admin.ModelAdmin):
     list_filter = ("is_active",)
     search_fields = ("name", "slug")
     prepopulated_fields = {"slug": ("name",)}
+
+
+class ProductImageAdminForm(forms.ModelForm):
+    upload_image = forms.ImageField(
+        required=False,
+        help_text="Choose an image to upload to Cloudinary."
+    )
+
+    class Meta:
+        model = ProductImage
+        fields = "__all__"
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+
+        uploaded_image = self.cleaned_data.get("upload_image")
+
+        if uploaded_image:
+            result = uploader.upload(
+                uploaded_image,
+                folder="jay-traders/products",
+                resource_type="image",
+            )
+
+            instance.image_url = result["secure_url"]
+
+        if commit:
+            instance.save()
+            self.save_m2m()
+
+        return instance
+
 
 class ProductImageInline(admin.TabularInline):
     model = ProductImage
