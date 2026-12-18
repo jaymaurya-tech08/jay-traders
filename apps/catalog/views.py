@@ -14,6 +14,16 @@ from .serializers import (
 from .pagination import ProductPagination
 
 
+from rest_framework.permissions import IsAdminUser
+from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from rest_framework import status
+
+from cloudinary import uploader
+
+from .serializers import AdminProductSerializer
+
 class CategoryViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = CategorySerializer
     permission_classes = [AllowAny]
@@ -129,3 +139,80 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
             queryset = queryset.filter(price__lte=maximum)
 
         return queryset
+
+
+class AdminProductViewSet(viewsets.ModelViewSet):
+    serializer_class = AdminProductSerializer
+    permission_classes = [IsAdminUser]
+
+    parser_classes = [
+        JSONParser,
+        MultiPartParser,
+        FormParser,
+    ]
+
+    filter_backends = [
+        filters.SearchFilter,
+        filters.OrderingFilter,
+    ]
+
+    search_fields = [
+        "name",
+        "sku",
+        "description",
+        "category__name",
+        "brand__name",
+    ]
+
+    ordering_fields = [
+        "name",
+        "price",
+        "stock_quantity",
+        "created_at",
+    ]
+
+    ordering = ["-created_at"]
+
+    def get_queryset(self):
+        return (
+            Product.objects
+            .all()
+            .select_related("category", "brand")
+            .prefetch_related("images", "variants")
+        )
+
+    @action(
+        detail=False,
+        methods=["post"],
+        url_path="upload-image",
+    )
+    def upload_image(self, request):
+        image_file = request.FILES.get("image")
+
+        if not image_file:
+            return Response(
+                {"detail": "Please select an image."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            result = uploader.upload(
+                image_file,
+                folder="jay-traders/products",
+                resource_type="image",
+            )
+
+            return Response(
+                {
+                    "image_url": result["secure_url"],
+                },
+                status=status.HTTP_201_CREATED,
+            )
+
+        except Exception:
+            return Response(
+                {
+                    "detail": "Image upload failed. Please try again."
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )

@@ -1,4 +1,4 @@
-
+from django.db import transaction
 from rest_framework import serializers
 from .models import Category, Brand, Product, ProductImage, ProductVariant
 
@@ -16,11 +16,14 @@ class ProductImageSerializer(serializers.ModelSerializer):
     class Meta:
         model = ProductImage
         fields = "__all__"
+        read_only_fields = ["id", "product"]
+
 
 class ProductVariantSerializer(serializers.ModelSerializer):
     class Meta:
         model = ProductVariant
         fields = "__all__"
+        read_only_fields = ["id", "product"]
 
 
 class ProductSerializer(serializers.ModelSerializer):
@@ -48,3 +51,81 @@ class ProductSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
         fields = "__all__"
+
+class AdminProductSerializer(serializers.ModelSerializer):
+    images = ProductImageSerializer(many=True, required=False)
+    variants = ProductVariantSerializer(many=True, required=False)
+
+    class Meta:
+        model = Product
+        fields = [
+            "id",
+            "category",
+            "brand",
+            "name",
+            "slug",
+            "sku",
+            "short_description",
+            "description",
+            "price",
+            "compare_at_price",
+            "stock_quantity",
+            "is_featured",
+            "is_active",
+            "images",
+            "variants",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = ["id", "created_at", "updated_at"]
+
+    @transaction.atomic
+    def create(self, validated_data):
+        images_data = validated_data.pop("images", [])
+        variants_data = validated_data.pop("variants", [])
+
+        product = Product.objects.create(**validated_data)
+
+        for image_data in images_data:
+            ProductImage.objects.create(
+                product=product,
+                **image_data,
+            )
+
+        for variant_data in variants_data:
+            ProductVariant.objects.create(
+                product=product,
+                **variant_data,
+            )
+
+        return product
+
+    @transaction.atomic
+    def update(self, instance, validated_data):
+        images_data = validated_data.pop("images", None)
+        variants_data = validated_data.pop("variants", None)
+
+        for attribute, value in validated_data.items():
+            setattr(instance, attribute, value)
+
+        instance.save()
+
+        if images_data is not None:
+            instance.images.all().delete()
+
+            for image_data in images_data:
+                ProductImage.objects.create(
+                    product=instance,
+                    **image_data,
+                )
+
+        if variants_data is not None:
+            instance.variants.all().delete()
+
+            for variant_data in variants_data:
+                ProductVariant.objects.create(
+                    product=instance,
+                    **variant_data,
+                )
+
+        return instance

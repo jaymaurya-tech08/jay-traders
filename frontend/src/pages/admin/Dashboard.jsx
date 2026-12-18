@@ -64,7 +64,7 @@ function Dashboard() {
             Welcome back,
           </p>
 
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-#111827 sm:text-3xl">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#111827] sm:text-3xl">
             Hello, {displayName}!
           </h1>
 
@@ -73,9 +73,9 @@ function Dashboard() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start rounded-xl border border-#c49a50/20 bg-#c49a50/10 px-4 py-2.5">
-          <span className="h-2 w-2 rounded-full bg-#c49a50" />
-          <span className="text-xs font-semibold text-#8b692e">
+        <div className="flex items-center gap-2 self-start rounded-xl border border-[#c49a50]/20 bg-[#c49a50]/10 px-4 py-2.5">
+          <span className="h-2 w-2 rounded-full bg-[#c49a50]" />
+          <span className="text-xs font-semibold text-[#8b692e]">
             Dashboard preview · Demo data
           </span>
         </div>
@@ -92,12 +92,12 @@ function Dashboard() {
           <SalesChart />
         </div>
 
-        <div className="rounded-2xl bg-#111827 p-6 text-white shadow-sm">
+        <div className="rounded-2xl bg-[#111827] p-6 text-white shadow-sm">
           <div className="flex items-center justify-between">
             <p className="text-sm font-medium text-gray-300">
               Store performance
             </p>
-            <ArrowUpRight size={20} className="text-#c49a50" />
+            <ArrowUpRight size={20} className="text-[#c49a50]" />
           </div>
 
           <h3 className="mt-5 text-3xl font-bold">
@@ -109,7 +109,7 @@ function Dashboard() {
           </p>
 
           <div className="mt-7 h-2 overflow-hidden rounded-full bg-white/10">
-            <div className="h-full w-[92.8%] rounded-full bg-#c49a50" />
+            <div className="h-full w-[92.8%] rounded-full bg-[#c49a50]" />
           </div>
 
           <div className="mt-7 border-t border-white/10 pt-5">

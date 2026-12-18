@@ -58,6 +58,7 @@ class Product(models.Model):
     short_description = models.CharField(max_length=300, blank=True)
     description = models.TextField(blank=True)
     price = models.DecimalField(max_digits=12, decimal_places=2)
+    stock_quantity = models.PositiveIntegerField(default=0)
     compare_at_price = models.DecimalField(
         max_digits=12,
         decimal_places=2,

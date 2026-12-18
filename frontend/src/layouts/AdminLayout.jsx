@@ -9,18 +9,19 @@ function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-#f8f7f4">
+    <div className="min-h-screen bg-[#f8f7f4]">
       <AdminSidebar
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
       />
 
-      <div className="min-h-screen lg:pl-270px">
+      {/* Main area: leave space for the desktop sidebar */}
+      <div className="min-h-screen min-w-0 lg:pl-[270px]">
         <AdminNavbar
           onMenuClick={() => setSidebarOpen(true)}
         />
 
-        <main className="p-4 sm:p-6 lg:p-8">
+        <main className="min-h-[calc(100vh-76px)] min-w-0 p-4 sm:p-6 lg:p-8">
           <Outlet />
         </main>
       </div>

@@ -55,7 +55,7 @@ function AdminNavbar({ onMenuClick }) {
           <p className="text-xs text-gray-400">
             JAY TRADERS / ADMIN
           </p>
-          <h2 className="text-lg font-bold text-#111827">
+          <h2 className="text-lg font-bold text-[#111827]">
             Dashboard
           </h2>
         </div>
@@ -79,7 +79,7 @@ function AdminNavbar({ onMenuClick }) {
           className="relative rounded-xl p-2.5 text-gray-500 transition hover:bg-gray-100"
         >
           <Bell size={20} />
-          <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-#c49a50" />
+          <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#c49a50]" />
         </button>
 
         <div className="relative">
@@ -88,7 +88,7 @@ function AdminNavbar({ onMenuClick }) {
             onClick={() => setProfileOpen(!profileOpen)}
             className="flex items-center gap-2 rounded-xl p-1.5 transition hover:bg-gray-100"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-#111827 text-sm font-bold text-#c49a50">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#111827] text-sm font-bold text-[#c49a50]">
               {initials}
             </div>
 

@@ -22,6 +22,8 @@ import AdminRoute from "./components/auth/AdminRoute";
 
 import AdminLayout from "./layouts/AdminLayout";
 import Dashboard from "./pages/admin/Dashboard";
+import AdminProducts from "./pages/admin/products/AdminProducts";
+import AdminProductForm from "./pages/admin/products/AdminProductForm";
 
 function AppRoutes() {
   return (
@@ -33,17 +35,14 @@ function AppRoutes() {
         {/* Public authentication */}
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-
         <Route
           path="/forgot-password"
           element={<ForgotPassword />}
         />
-
         <Route
           path="/reset-password/:uid/:token"
           element={<ResetPassword />}
         />
-
         <Route
           path="/verify-email/:uid/:token"
           element={<VerifyEmail />}
@@ -65,6 +64,22 @@ function AppRoutes() {
         <Route element={<AdminRoute />}>
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<Dashboard />} />
+
+            {/* Product management */}
+            <Route
+              path="products"
+              element={<AdminProducts />}
+            />
+
+            <Route
+              path="products/new"
+              element={<AdminProductForm />}
+            />
+
+            <Route
+              path="products/:id/edit"
+              element={<AdminProductForm />}
+            />
           </Route>
         </Route>
 
