@@ -112,6 +112,7 @@ class LoginSerializer(serializers.Serializer):
         return attrs
 
 
+
 class ProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
@@ -126,6 +127,8 @@ class ProfileSerializer(serializers.ModelSerializer):
             'phone_verified',
             'date_joined',
             'created_at',
+            'is_staff',
+            'is_superuser',
         ]
 
         read_only_fields = [
@@ -135,6 +138,8 @@ class ProfileSerializer(serializers.ModelSerializer):
             'phone_verified',
             'date_joined',
             'created_at',
+            'is_staff',
+            'is_superuser',
         ]
 
     def validate_username(self, value):

@@ -2,15 +2,12 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
-  ArrowLeft,
   Check,
   ChevronRight,
   Package,
   ShieldCheck,
   Truck,
   RotateCcw,
-  Minus,
-  Plus,
   Image as ImageIcon,
 } from "lucide-react";
 

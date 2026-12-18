@@ -6,16 +6,23 @@ import {
 } from "react-router-dom";
 
 import App from "./App";
+
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
 import ForgotPassword from "./pages/auth/ForgotPassword";
 import ResetPassword from "./pages/auth/ResetPassword";
 import VerifyEmail from "./pages/auth/VerifyEmail";
-import Profile from "./pages/customer/Profile";
 
-import ProtectedRoute from "./components/auth/ProtectedRoute";
+import Profile from "./pages/customer/Profile";
 import Shop from "./pages/storefront/Shop";
 import ProductDetail from "./pages/storefront/ProductDetail";
+
+import ProtectedRoute from "./components/auth/ProtectedRoute";
+import AdminRoute from "./components/auth/AdminRoute";
+
+import AdminLayout from "./layouts/AdminLayout";
+import Dashboard from "./pages/admin/Dashboard";
+
 function AppRoutes() {
   return (
     <BrowserRouter>
@@ -23,25 +30,43 @@ function AppRoutes() {
         {/* Storefront */}
         <Route path="/" element={<App />} />
 
-        {/* Public authentication pages */}
+        {/* Public authentication */}
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
+
+        <Route
+          path="/forgot-password"
+          element={<ForgotPassword />}
+        />
+
         <Route
           path="/reset-password/:uid/:token"
           element={<ResetPassword />}
         />
+
         <Route
           path="/verify-email/:uid/:token"
           element={<VerifyEmail />}
+        />
+
+        {/* Public shopping pages */}
+        <Route path="/shop" element={<Shop />} />
+        <Route
+          path="/product/:slug"
+          element={<ProductDetail />}
         />
 
         {/* Protected customer pages */}
         <Route element={<ProtectedRoute />}>
           <Route path="/account" element={<Profile />} />
         </Route>
-        <Route path="/shop" element={<Shop />} />
-<Route path="/product/:slug" element={<ProductDetail />} />
+
+        {/* Protected administrator pages */}
+        <Route element={<AdminRoute />}>
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<Dashboard />} />
+          </Route>
+        </Route>
 
         {/* Not found */}
         <Route
@@ -49,11 +74,18 @@ function AppRoutes() {
           element={
             <div className="flex min-h-screen items-center justify-center">
               <div className="text-center">
-                <h1 className="text-4xl font-bold text-brand">404</h1>
+                <h1 className="text-4xl font-bold text-brand">
+                  404
+                </h1>
+
                 <p className="mt-2 text-text-secondary">
                   Page not found.
                 </p>
-                <a href="/" className="mt-4 inline-block font-semibold text-accent">
+
+                <a
+                  href="/"
+                  className="mt-4 inline-block font-semibold text-accent"
+                >
                   Return Home
                 </a>
               </div>

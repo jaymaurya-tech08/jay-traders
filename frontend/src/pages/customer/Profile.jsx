@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import Container from "../../components/ui/Container";
@@ -10,33 +10,24 @@ function Profile() {
   const { user, logout, updateProfile } = useAuth();
   const navigate = useNavigate();
 
-  const [form, setForm] = useState({
-    username: "",
-    first_name: "",
-    last_name: "",
-    phone_number: "",
-  });
+  const [form, setForm] = useState(() => ({
+    username: user?.username || "",
+    first_name: user?.first_name || "",
+    last_name: user?.last_name || "",
+    phone_number: user?.phone_number || "",
+  }));
 
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    if (user) {
-      setForm({
-        username: user.username || "",
-        first_name: user.first_name || "",
-        last_name: user.last_name || "",
-        phone_number: user.phone_number || "",
-      });
-    }
-  }, [user]);
-
   function handleChange(event) {
-    setForm({
-      ...form,
-      [event.target.name]: event.target.value,
-    });
+    const { name, value } = event.target;
+
+    setForm((previousForm) => ({
+      ...previousForm,
+      [name]: value,
+    }));
   }
 
   async function handleSubmit(event) {
@@ -51,7 +42,7 @@ function Profile() {
     } catch (err) {
       setError(
         err.response?.data?.username?.[0] ||
-        "Unable to update your profile."
+          "Unable to update your profile."
       );
     } finally {
       setLoading(false);
@@ -77,7 +68,10 @@ function Profile() {
           </div>
 
           <div className="flex gap-3">
-            <Link to="/" className="rounded-button border border-border bg-white px-5 py-3 text-sm font-semibold text-brand">
+            <Link
+              to="/"
+              className="rounded-button border border-border bg-white px-5 py-3 text-sm font-semibold text-brand"
+            >
               Store Home
             </Link>
 
@@ -105,7 +99,9 @@ function Profile() {
             </p>
 
             <p className="mt-4 text-xs font-semibold text-success">
-              {user?.email_verified ? "Email verified" : "Email not verified"}
+              {user?.email_verified
+                ? "Email verified"
+                : "Email not verified"}
             </p>
           </aside>
 
@@ -139,11 +135,15 @@ function Profile() {
                   ["phone_number", "Phone Number"],
                 ].map(([name, label]) => (
                   <div key={name}>
-                    <label className="mb-2 block text-sm font-semibold text-brand">
+                    <label
+                      htmlFor={name}
+                      className="mb-2 block text-sm font-semibold text-brand"
+                    >
                       {label}
                     </label>
 
                     <input
+                      id={name}
                       name={name}
                       value={form[name]}
                       onChange={handleChange}
@@ -154,14 +154,20 @@ function Profile() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-semibold text-brand">
+                <label
+                  htmlFor="email"
+                  className="mb-2 block text-sm font-semibold text-brand"
+                >
                   Email Address
                 </label>
+
                 <input
+                  id="email"
                   value={user?.email || ""}
                   disabled
                   className="w-full rounded-button border border-border bg-ivory px-4 py-3 text-sm text-text-secondary"
                 />
+
                 <p className="mt-2 text-xs text-text-secondary">
                   Email address cannot be changed here.
                 </p>
