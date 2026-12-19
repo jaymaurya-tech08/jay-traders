@@ -16,7 +16,7 @@ import VerifyEmail from "./pages/auth/VerifyEmail";
 import Profile from "./pages/customer/Profile";
 import Shop from "./pages/storefront/Shop";
 import ProductDetail from "./pages/storefront/ProductDetail";
-
+import AdminCustomers from "./pages/admin/customers/AdminCustomers";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import AdminRoute from "./components/auth/AdminRoute";
 
@@ -79,12 +79,18 @@ function AppRoutes() {
   path="categories-brands"
   element={<CatalogManagement />}
 />
+
             <Route
               path="products/:id/edit"
               element={<AdminProductForm />}
             />
+              <Route
+      path="customers"
+      element={<AdminCustomers />}
+    />
           </Route>
         </Route>
+        
 
         {/* Not found */}
         <Route

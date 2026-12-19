@@ -38,11 +38,11 @@ const navigation = [
   path: "/admin/categories-brands",
   icon: Tags,
 },
-      {
-        name: "Customers",
-        icon: Users,
-        step: "27",
-      },
+     {
+  name: "Customers",
+  path: "/admin/customers",
+  icon: Users,
+},
       {
         name: "Orders",
         icon: ShoppingCart,
