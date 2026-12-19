@@ -24,7 +24,7 @@ import AdminLayout from "./layouts/AdminLayout";
 import Dashboard from "./pages/admin/Dashboard";
 import AdminProducts from "./pages/admin/products/AdminProducts";
 import AdminProductForm from "./pages/admin/products/AdminProductForm";
-
+import AdminOrders from "./pages/admin/orders/AdminOrders";
 function AppRoutes() {
   return (
     <BrowserRouter>
@@ -88,6 +88,10 @@ function AppRoutes() {
       path="customers"
       element={<AdminCustomers />}
     />
+    <Route
+  path="orders"
+  element={<AdminOrders />}
+/>
           </Route>
         </Route>
         

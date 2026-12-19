@@ -45,6 +45,7 @@ const navigation = [
 },
       {
         name: "Orders",
+        path: "/admin/orders",
         icon: ShoppingCart,
         step: "28",
       },
