@@ -1,16 +1,62 @@
+
 from django.db import transaction
 from rest_framework import serializers
-from .models import Category, Brand, Product, ProductImage, ProductVariant
+
+from .models import (
+    Category,
+    Brand,
+    Product,
+    ProductImage,
+    ProductVariant,
+)
+
 
 class CategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = Category
         fields = "__all__"
 
+
 class BrandSerializer(serializers.ModelSerializer):
     class Meta:
         model = Brand
         fields = "__all__"
+
+
+class AdminCategorySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Category
+        fields = "__all__"
+
+    def validate_parent(self, parent):
+        if parent is None:
+            return parent
+
+        instance = self.instance
+
+        if instance and parent.pk == instance.pk:
+            raise serializers.ValidationError(
+                "A category cannot be its own parent."
+            )
+
+        # Prevent assigning a descendant as this category's parent.
+        current = parent
+
+        while current is not None:
+            if instance and current.pk == instance.pk:
+                raise serializers.ValidationError(
+                    "This would create a circular category hierarchy."
+                )
+            current = current.parent
+
+        return parent
+
+
+class AdminBrandSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Brand
+        fields = "__all__"
+
 
 class ProductImageSerializer(serializers.ModelSerializer):
     class Meta:
@@ -47,10 +93,6 @@ class ProductSerializer(serializers.ModelSerializer):
         model = Product
         fields = "__all__"
 
-
-    class Meta:
-        model = Product
-        fields = "__all__"
 
 class AdminProductSerializer(serializers.ModelSerializer):
     images = ProductImageSerializer(many=True, required=False)

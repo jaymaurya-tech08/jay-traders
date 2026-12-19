@@ -1,3 +1,4 @@
+
 from rest_framework.routers import DefaultRouter
 
 from .views import (
@@ -5,10 +6,13 @@ from .views import (
     BrandViewSet,
     ProductViewSet,
     AdminProductViewSet,
+    AdminCategoryViewSet,
+    AdminBrandViewSet,
 )
 
 router = DefaultRouter()
 
+# Public catalog
 router.register(
     "categories",
     CategoryViewSet,
@@ -25,6 +29,19 @@ router.register(
     "products",
     ProductViewSet,
     basename="product",
+)
+
+# Administrator management
+router.register(
+    "admin/categories",
+    AdminCategoryViewSet,
+    basename="admin-category",
+)
+
+router.register(
+    "admin/brands",
+    AdminBrandViewSet,
+    basename="admin-brand",
 )
 
 router.register(

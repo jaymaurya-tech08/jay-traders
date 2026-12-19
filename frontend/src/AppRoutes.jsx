@@ -6,7 +6,7 @@ import {
 } from "react-router-dom";
 
 import App from "./App";
-
+import CatalogManagement from "./pages/admin/catalog/CatalogManagement";
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
 import ForgotPassword from "./pages/auth/ForgotPassword";
@@ -75,7 +75,10 @@ function AppRoutes() {
               path="products/new"
               element={<AdminProductForm />}
             />
-
+            <Route
+  path="categories-brands"
+  element={<CatalogManagement />}
+/>
             <Route
               path="products/:id/edit"
               element={<AdminProductForm />}

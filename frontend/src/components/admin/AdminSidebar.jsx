@@ -34,10 +34,10 @@ const navigation = [
         icon: Package,
       },
       {
-        name: "Categories & Brands",
-        icon: Tags,
-        step: "26",
-      },
+  name: "Categories & Brands",
+  path: "/admin/categories-brands",
+  icon: Tags,
+},
       {
         name: "Customers",
         icon: Users,
