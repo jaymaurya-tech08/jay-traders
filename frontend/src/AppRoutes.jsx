@@ -25,6 +25,8 @@ import Dashboard from "./pages/admin/Dashboard";
 import AdminProducts from "./pages/admin/products/AdminProducts";
 import AdminProductForm from "./pages/admin/products/AdminProductForm";
 import AdminOrders from "./pages/admin/orders/AdminOrders";
+import Cart from "./pages/storefront/Cart";
+import StorefrontLayout from "./layouts/StorefrontLayout";
 function AppRoutes() {
   return (
     <BrowserRouter>
@@ -49,12 +51,14 @@ function AppRoutes() {
         />
 
         {/* Public shopping pages */}
-        <Route path="/shop" element={<Shop />} />
-        <Route
-          path="/product/:slug"
-          element={<ProductDetail />}
-        />
-
+       <Route element={<StorefrontLayout />}>
+  <Route path="/shop" element={<Shop />} />
+  <Route
+    path="/product/:slug"
+    element={<ProductDetail />}
+  />
+  <Route path="/cart" element={<Cart />} />
+</Route>
         {/* Protected customer pages */}
         <Route element={<ProtectedRoute />}>
           <Route path="/account" element={<Profile />} />

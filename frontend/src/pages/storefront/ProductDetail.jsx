@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   Truck,
   RotateCcw,
+  ShoppingBag,
   Image as ImageIcon,
 } from "lucide-react";
 
@@ -17,6 +18,7 @@ import {
 } from "../../services/catalog";
 
 import ProductCard from "../../components/shop/ProductCard";
+import { useCart } from "../../context/CartContext";
 
 function formatPrice(price) {
   return new Intl.NumberFormat("en-IN", {
@@ -28,6 +30,10 @@ function formatPrice(price) {
 
 function ProductDetail() {
   const { slug } = useParams();
+  const { addItem } = useCart();
+
+  const [addingToCart, setAddingToCart] = useState(false);
+  const [cartMessage, setCartMessage] = useState("");
 
   const [product, setProduct] = useState(null);
   const [relatedProducts, setRelatedProducts] = useState([]);
@@ -38,6 +44,25 @@ function ProductDetail() {
   const [loading, setLoading] = useState(true);
   const [relatedLoading, setRelatedLoading] = useState(false);
   const [error, setError] = useState("");
+  const handleAddToCart = async () => {
+  if (!product) return;
+
+  setAddingToCart(true);
+  setCartMessage("");
+
+  try {
+    await addItem(product, selectedVariant, 1);
+    setCartMessage("Product added to your shopping cart.");
+  } catch (err) {
+    setCartMessage(
+      err.response?.data?.detail ||
+        err.message ||
+        "Unable to add this product."
+    );
+  } finally {
+    setAddingToCart(false);
+  }
+};
 
   useEffect(() => {
     let cancelled = false;
@@ -163,7 +188,7 @@ function ProductDetail() {
             100
         )
       : null;
-
+ 
   return (
     <main className="min-h-screen bg-[#fafafa]">
       <div className="mx-auto max-w-7xl px-5 py-8 md:py-12">
@@ -291,6 +316,39 @@ function ProductDetail() {
                 </span>
               )}
             </div>
+            {/* Add to cart */}
+<div className="mt-8">
+  <button
+    type="button"
+    onClick={handleAddToCart}
+    disabled={addingToCart || product.stock_quantity <= 0}
+    className="flex w-full items-center justify-center gap-3 rounded-xl bg-gray-950 px-6 py-4 text-sm font-bold text-white transition hover:bg-gray-700 disabled:cursor-not-allowed disabled:bg-gray-400"
+  >
+    <ShoppingBag size={19} />
+    {addingToCart
+      ? "Adding to cart..."
+      : product.stock_quantity <= 0
+        ? "Out of Stock"
+        : "Add to Cart"}
+  </button>
+
+  {cartMessage && (
+    <p className="mt-3 text-center text-sm text-gray-600">
+      {cartMessage}
+      {cartMessage.startsWith("Product added") && (
+        <>
+          {" "}
+          <Link
+            to="/cart"
+            className="font-bold underline"
+          >
+            View Cart
+          </Link>
+        </>
+      )}
+    </p>
+  )}
+</div>
 
             {product.short_description && (
               <p className="mt-6 text-sm leading-7 text-gray-600">

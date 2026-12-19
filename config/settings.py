@@ -38,7 +38,9 @@ INSTALLED_APPS = [
     'rest_framework',
     'rest_framework_simplejwt.token_blacklist',
     "apps.api.apps.ApiConfig",
-    'apps.catalog.apps.CatalogConfig','apps.orders.apps.OrdersConfig',
+    'apps.catalog.apps.CatalogConfig',
+    'apps.orders.apps.OrdersConfig',
+    "apps.cart.apps.CartConfig",
 ]
 
 MIDDLEWARE = [
