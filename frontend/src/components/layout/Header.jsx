@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 
 import { useCart } from "../../context/CartContext";
-
+import { useWishlist } from "../../context/WishlistContext";
 const navigation = [
   { name: "Home", href: "/" },
   { name: "Shop", href: "/shop" },
@@ -23,6 +23,7 @@ const navigation = [
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { totalItems } = useCart();
+  const { totalItems: wishlistCount } = useWishlist();
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-white">
@@ -60,13 +61,19 @@ function Header() {
               <UserRound size={21} />
             </Link>
 
-            <Link
-              to="/wishlist"
-              aria-label="Wishlist"
-              className="hidden text-brand transition hover:text-accent sm:block"
-            >
-              <Heart size={21} />
-            </Link>
+           <Link
+  to="/wishlist"
+  aria-label={`Wishlist, ${wishlistCount} items`}
+  className="relative hidden text-brand transition hover:text-accent sm:block"
+>
+  <Heart size={21} />
+
+  {wishlistCount > 0 && (
+    <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+      {wishlistCount > 99 ? "99+" : wishlistCount}
+    </span>
+  )}
+</Link>
 
             <Link
               to="/cart"
@@ -81,6 +88,13 @@ function Header() {
                 </span>
               )}
             </Link>
+            <Link
+  to="/wishlist"
+  onClick={() => setMenuOpen(false)}
+  className="border-b border-border py-3 text-sm font-semibold text-brand"
+>
+  Wishlist ({wishlistCount})
+</Link>
 
             <button
               type="button"

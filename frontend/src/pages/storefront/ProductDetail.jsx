@@ -9,6 +9,7 @@ import {
   Truck,
   RotateCcw,
   ShoppingBag,
+  Heart,
   Image as ImageIcon,
 } from "lucide-react";
 
@@ -19,7 +20,7 @@ import {
 
 import ProductCard from "../../components/shop/ProductCard";
 import { useCart } from "../../context/CartContext";
-
+import { useWishlist } from "../../context/WishlistContext";
 function formatPrice(price) {
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
@@ -31,6 +32,11 @@ function formatPrice(price) {
 function ProductDetail() {
   const { slug } = useParams();
   const { addItem } = useCart();
+  const {
+  addItem: addWishlistItem,
+  removeItem: removeWishlistItem,
+  isInWishlist,
+} = useWishlist();
 
   const [addingToCart, setAddingToCart] = useState(false);
   const [cartMessage, setCartMessage] = useState("");
@@ -188,7 +194,17 @@ function ProductDetail() {
             100
         )
       : null;
- 
+  const handleWishlistToggle = async () => {
+  try {
+    if (isInWishlist(product.id)) {
+      await removeWishlistItem(product.id);
+    } else {
+      await addWishlistItem(product);
+    }
+  } catch (err) {
+    console.error("Wishlist error:", err);
+  }
+};
   return (
     <main className="min-h-screen bg-[#fafafa]">
       <div className="mx-auto max-w-7xl px-5 py-8 md:py-12">
@@ -317,31 +333,52 @@ function ProductDetail() {
               )}
             </div>
             {/* Add to cart */}
-<div className="mt-8">
-  <button
-    type="button"
-    onClick={handleAddToCart}
-    disabled={addingToCart || product.stock_quantity <= 0}
-    className="flex w-full items-center justify-center gap-3 rounded-xl bg-gray-950 px-6 py-4 text-sm font-bold text-white transition hover:bg-gray-700 disabled:cursor-not-allowed disabled:bg-gray-400"
-  >
-    <ShoppingBag size={19} />
-    {addingToCart
-      ? "Adding to cart..."
-      : product.stock_quantity <= 0
-        ? "Out of Stock"
-        : "Add to Cart"}
-  </button>
+<div className="mt-8 flex flex-col gap-3">
+  <div className="flex gap-3">
+    <button
+      type="button"
+      onClick={handleAddToCart}
+      disabled={addingToCart || product.stock_quantity <= 0}
+      className="flex flex-1 items-center justify-center gap-3 rounded-xl bg-gray-950 px-6 py-4 text-sm font-bold text-white transition hover:bg-gray-700 disabled:cursor-not-allowed disabled:bg-gray-400"
+    >
+      <ShoppingBag size={19} />
+
+      {addingToCart
+        ? "Adding to cart..."
+        : product.stock_quantity <= 0
+          ? "Out of Stock"
+          : "Add to Cart"}
+    </button>
+
+    <button
+      type="button"
+      onClick={handleWishlistToggle}
+      aria-label={
+        isInWishlist(product.id)
+          ? "Remove from wishlist"
+          : "Add to wishlist"
+      }
+      className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-gray-300 bg-white transition hover:border-red-400 hover:bg-red-50"
+    >
+      <Heart
+        size={22}
+        className={
+          isInWishlist(product.id)
+            ? "fill-red-500 text-red-500"
+            : "text-gray-700"
+        }
+      />
+    </button>
+  </div>
 
   {cartMessage && (
-    <p className="mt-3 text-center text-sm text-gray-600">
+    <p className="text-center text-sm text-gray-600">
       {cartMessage}
+
       {cartMessage.startsWith("Product added") && (
         <>
           {" "}
-          <Link
-            to="/cart"
-            className="font-bold underline"
-          >
+          <Link to="/cart" className="font-bold underline">
             View Cart
           </Link>
         </>
