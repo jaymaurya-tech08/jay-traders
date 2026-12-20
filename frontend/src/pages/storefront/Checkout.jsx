@@ -1,10 +1,17 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, ArrowRight, ShieldCheck, Truck } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ShieldCheck,
+  Truck,
+  MapPin,
+} from "lucide-react";
 
 import { useCart } from "../../context/CartContext";
 import { placeOrder } from "../../services/orders";
+import { getAddresses } from "../../services/customer";
 
 function formatPrice(value) {
   return new Intl.NumberFormat("en-IN", {
@@ -28,6 +35,11 @@ const initialForm = {
   payment_method: "cod",
 };
 
+function getAddressList(data) {
+  if (Array.isArray(data)) return data;
+  return data?.results || [];
+}
+
 export default function Checkout() {
   const navigate = useNavigate();
 
@@ -39,12 +51,71 @@ export default function Checkout() {
   } = useCart();
 
   const [form, setForm] = useState(initialForm);
+
+  const [savedAddresses, setSavedAddresses] = useState([]);
+  const [selectedAddressId, setSelectedAddressId] = useState("");
+
+  const [addressesLoading, setAddressesLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
 
   const shippingFee = subtotal >= 999 ? 0 : 99;
   const total = subtotal + shippingFee;
+
+  // Load saved customer addresses.
+  useEffect(() => {
+    let active = true;
+
+    async function loadSavedAddresses() {
+      try {
+        const response = await getAddresses();
+
+        if (!active) return;
+
+        const addresses = getAddressList(response);
+
+        setSavedAddresses(addresses);
+
+        const defaultAddress =
+          addresses.find((address) => address.is_default) ||
+          addresses[0];
+
+        if (defaultAddress) {
+          setSelectedAddressId(String(defaultAddress.id));
+
+          setForm((current) => ({
+            ...current,
+            full_name: defaultAddress.full_name || "",
+            phone: defaultAddress.phone || "",
+            email: defaultAddress.email || "",
+            address_line1: defaultAddress.address_line1 || "",
+            address_line2: defaultAddress.address_line2 || "",
+            city: defaultAddress.city || "",
+            state: defaultAddress.state || "",
+            postal_code: defaultAddress.postal_code || "",
+            country: defaultAddress.country || "India",
+          }));
+        }
+      } catch {
+        // Manual address entry remains available if the API fails.
+        if (active) {
+          setSavedAddresses([]);
+        }
+      } finally {
+        if (active) {
+          setAddressesLoading(false);
+        }
+      }
+    }
+
+    loadSavedAddresses();
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -58,6 +129,53 @@ export default function Checkout() {
       ...current,
       [name]: undefined,
     }));
+
+    setError("");
+  };
+
+  // Select an existing saved address or switch to manual entry.
+  const handleSavedAddressChange = (event) => {
+    const id = event.target.value;
+
+    setSelectedAddressId(id);
+    setFieldErrors({});
+    setError("");
+
+    if (!id) {
+      setForm((current) => ({
+        ...current,
+        full_name: "",
+        phone: "",
+        email: "",
+        address_line1: "",
+        address_line2: "",
+        city: "",
+        state: "",
+        postal_code: "",
+        country: "India",
+      }));
+
+      return;
+    }
+
+    const address = savedAddresses.find(
+      (item) => String(item.id) === id
+    );
+
+    if (!address) return;
+
+    setForm((current) => ({
+      ...current,
+      full_name: address.full_name || "",
+      phone: address.phone || "",
+      email: address.email || "",
+      address_line1: address.address_line1 || "",
+      address_line2: address.address_line2 || "",
+      city: address.city || "",
+      state: address.state || "",
+      postal_code: address.postal_code || "",
+      country: address.country || "India",
+    }));
   };
 
   const handleSubmit = async (event) => {
@@ -68,11 +186,17 @@ export default function Checkout() {
     setSubmitting(true);
 
     try {
-      const response = await placeOrder(form);
+      const response = await placeOrder({
+        ...form,
+        country: "India",
+        payment_method: "cod",
+      });
 
       navigate("/order-success", {
         replace: true,
-        state: { order: response.order },
+        state: {
+          order: response.order,
+        },
       });
     } catch (err) {
       const data = err.response?.data;
@@ -83,6 +207,7 @@ export default function Checkout() {
 
       setError(
         data?.detail ||
+          data?.message ||
           "We could not place your order. Please check your details and try again."
       );
     } finally {
@@ -108,7 +233,9 @@ export default function Checkout() {
   if (cartLoading) {
     return (
       <main className="flex min-h-[60vh] items-center justify-center">
-        <p className="text-sm text-gray-500">Loading checkout...</p>
+        <p className="text-sm text-gray-500">
+          Loading checkout...
+        </p>
       </main>
     );
   }
@@ -119,9 +246,11 @@ export default function Checkout() {
         <h1 className="text-2xl font-bold text-gray-950">
           Your cart is empty
         </h1>
+
         <p className="mt-2 text-sm text-gray-500">
           Add products before proceeding to checkout.
         </p>
+
         <Link
           to="/shop"
           className="mt-6 rounded-xl bg-gray-950 px-6 py-3 text-sm font-bold text-white"
@@ -147,9 +276,11 @@ export default function Checkout() {
           <p className="text-xs font-bold uppercase tracking-[0.25em] text-gray-400">
             JAY TRADERS
           </p>
+
           <h1 className="mt-3 text-3xl font-bold text-gray-950 md:text-4xl">
             Checkout
           </h1>
+
           <p className="mt-2 text-sm text-gray-500">
             Enter your delivery details to complete your order.
           </p>
@@ -169,21 +300,74 @@ export default function Checkout() {
           className="mt-9 grid items-start gap-8 lg:grid-cols-[1fr_380px]"
         >
           <div className="space-y-7">
+            {/* Delivery information */}
             <section className="rounded-2xl border border-gray-200 bg-white p-6 md:p-8">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gray-100">
                   <Truck size={20} />
                 </div>
+
                 <div>
                   <h2 className="font-bold text-gray-950">
                     Delivery information
                   </h2>
+
                   <p className="mt-1 text-xs text-gray-500">
                     Where should we deliver your order?
                   </p>
                 </div>
               </div>
 
+              {/* Saved address selection */}
+              <div className="mt-7">
+                <label className="block text-sm font-semibold text-gray-700">
+                  <span className="flex items-center gap-2">
+                    <MapPin size={16} />
+                    Choose a saved delivery address
+                  </span>
+
+                  <select
+                    value={selectedAddressId}
+                    onChange={handleSavedAddressChange}
+                    disabled={addressesLoading}
+                    className={inputClass}
+                  >
+                    <option value="">
+                      {addressesLoading
+                        ? "Loading addresses..."
+                        : "Enter a new address"}
+                    </option>
+
+                    {savedAddresses.map((address) => (
+                      <option
+                        key={address.id}
+                        value={String(address.id)}
+                      >
+                        {address.label} — {address.full_name},{" "}
+                        {address.city}
+                        {address.is_default ? " (Default)" : ""}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs text-gray-500">
+                    {savedAddresses.length > 0
+                      ? "Select an address to automatically fill the delivery form."
+                      : "You can enter your delivery address manually."}
+                  </p>
+
+                  <Link
+                    to="/account/addresses"
+                    className="text-xs font-semibold text-gray-700 underline hover:text-black"
+                  >
+                    Manage addresses
+                  </Link>
+                </div>
+              </div>
+
+              {/* Address form */}
               <div className="mt-7 grid gap-5 sm:grid-cols-2">
                 <label className="text-sm font-semibold text-gray-700 sm:col-span-2">
                   Full name *
@@ -194,6 +378,7 @@ export default function Checkout() {
                     onChange={handleChange}
                     autoComplete="name"
                     required
+                    maxLength={150}
                   />
                   {renderFieldError("full_name")}
                 </label>
@@ -209,6 +394,7 @@ export default function Checkout() {
                     autoComplete="tel"
                     placeholder="10-digit mobile number"
                     required
+                    maxLength={15}
                   />
                   {renderFieldError("phone")}
                 </label>
@@ -237,6 +423,7 @@ export default function Checkout() {
                     autoComplete="address-line1"
                     placeholder="House number, street, area"
                     required
+                    maxLength={255}
                   />
                   {renderFieldError("address_line1")}
                 </label>
@@ -250,6 +437,7 @@ export default function Checkout() {
                     onChange={handleChange}
                     autoComplete="address-line2"
                     placeholder="Landmark (optional)"
+                    maxLength={255}
                   />
                   {renderFieldError("address_line2")}
                 </label>
@@ -263,6 +451,7 @@ export default function Checkout() {
                     onChange={handleChange}
                     autoComplete="address-level2"
                     required
+                    maxLength={100}
                   />
                   {renderFieldError("city")}
                 </label>
@@ -276,6 +465,7 @@ export default function Checkout() {
                     onChange={handleChange}
                     autoComplete="address-level1"
                     required
+                    maxLength={100}
                   />
                   {renderFieldError("state")}
                 </label>
@@ -307,6 +497,7 @@ export default function Checkout() {
               </div>
             </section>
 
+            {/* Payment method */}
             <section className="rounded-2xl border border-gray-200 bg-white p-6 md:p-8">
               <h2 className="font-bold text-gray-950">
                 Payment method
@@ -321,10 +512,12 @@ export default function Checkout() {
                   onChange={handleChange}
                   className="mt-1 accent-black"
                 />
+
                 <span>
                   <span className="block text-sm font-bold text-gray-900">
                     Cash on Delivery
                   </span>
+
                   <span className="mt-1 block text-xs text-gray-500">
                     Pay when your order is delivered.
                   </span>
@@ -335,6 +528,7 @@ export default function Checkout() {
 
               <label className="mt-5 block text-sm font-semibold text-gray-700">
                 Order note (optional)
+
                 <textarea
                   name="customer_note"
                   value={form.customer_note}
@@ -343,10 +537,12 @@ export default function Checkout() {
                   className={inputClass}
                   placeholder="Any special instructions for delivery?"
                 />
+                {renderFieldError("customer_note")}
               </label>
             </section>
           </div>
 
+          {/* Order summary */}
           <aside className="rounded-2xl border border-gray-200 bg-white p-6 lg:sticky lg:top-28">
             <h2 className="text-lg font-bold text-gray-950">
               Order summary
@@ -362,15 +558,18 @@ export default function Checkout() {
                     <p className="text-sm font-semibold text-gray-900">
                       {item.product_name}
                     </p>
+
                     {item.variant_name && (
                       <p className="mt-1 text-xs text-gray-500">
                         {item.variant_name}
                       </p>
                     )}
+
                     <p className="mt-1 text-xs text-gray-500">
                       Qty: {item.quantity}
                     </p>
                   </div>
+
                   <p className="shrink-0 text-sm font-semibold text-gray-900">
                     {formatPrice(item.line_total)}
                   </p>
@@ -401,7 +600,10 @@ export default function Checkout() {
             )}
 
             <div className="mt-6 flex justify-between border-t border-gray-100 pt-5">
-              <span className="font-bold text-gray-950">Total</span>
+              <span className="font-bold text-gray-950">
+                Total
+              </span>
+
               <span className="text-xl font-bold text-gray-950">
                 {formatPrice(total)}
               </span>
@@ -409,10 +611,11 @@ export default function Checkout() {
 
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || addressesLoading}
               className="mt-7 flex w-full items-center justify-center gap-2 rounded-xl bg-gray-950 px-5 py-4 text-sm font-bold text-white transition hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {submitting ? "Placing order..." : "Place order"}
+
               {!submitting && <ArrowRight size={17} />}
             </button>
 

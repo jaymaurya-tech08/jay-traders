@@ -4,6 +4,14 @@ from rest_framework_simplejwt.views import TokenRefreshView
 
 from . import views
 from .admin_views import AdminCustomerViewSet
+from rest_framework.routers import DefaultRouter
+from .address_views import AddressViewSet
+router = DefaultRouter()
+router.register(
+    "addresses",
+    AddressViewSet,
+    basename="customer-addresses",
+)
 urlpatterns = [
     path('register/', views.RegisterView.as_view(), name='register'),
     path('login/', views.login_view, name='login'),
@@ -32,3 +40,4 @@ path(
     name="admin-customer-detail",
 ),
 ]
+urlpatterns += router.urls

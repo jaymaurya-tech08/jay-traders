@@ -30,6 +30,11 @@ import StorefrontLayout from "./layouts/StorefrontLayout";
 import Wishlist from "./pages/storefront/Wishlist";
 import Checkout from "./pages/storefront/Checkout";
 import OrderSuccess from "./pages/storefront/OrderSuccess";
+import CustomerLayout from "./layouts/CustomerLayout";
+import CustomerDashboard from "./pages/customer/CustomerDashboard";
+import Addresses from "./pages/customer/Addresses";
+import MyOrders from "./pages/customer/MyOrders";
+import OrderDetails from "./pages/customer/OrderDetails";
 
 function AppRoutes() {
   return (
@@ -70,10 +75,40 @@ function AppRoutes() {
         {/* Protected customer pages */}
         
           
-          <Route element={<ProtectedRoute />}>
+        <Route element={<ProtectedRoute />}>
+  {/* Customer account */}
+  <Route element={<CustomerLayout />}>
+    <Route
+      path="/account/dashboard"
+      element={<CustomerDashboard />}
+    />
+
+    <Route
+      path="/account/addresses"
+      element={<Addresses />}
+    />
+
+    <Route
+      path="/account/orders"
+      element={<MyOrders />}
+    />
+
+    <Route
+      path="/account/orders/:orderNumber"
+      element={<OrderDetails />}
+    />
+  </Route>
+
+  {/* Existing profile */}
   <Route path="/account" element={<Profile />} />
+
+  {/* Checkout */}
   <Route path="/checkout" element={<Checkout />} />
-  <Route path="/order-success" element={<OrderSuccess />} />
+
+  <Route
+    path="/order-success"
+    element={<OrderSuccess />}
+  />
 </Route>
        
 
