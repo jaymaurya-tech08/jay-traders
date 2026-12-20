@@ -265,17 +265,18 @@ export default function Cart() {
                 </span>
               </div>
 
-              <button
-                type="button"
-                disabled
-                className="mt-7 flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-gray-300 px-5 py-4 text-sm font-bold text-gray-600"
-              >
-                Checkout <ArrowRight size={17} />
-              </button>
+             
+<Link
+  to="/checkout"
+  className="mt-7 flex w-full items-center justify-center gap-2 rounded-xl bg-gray-950 px-5 py-4 text-sm font-bold text-white transition hover:bg-gray-700"
+>
+  Proceed to Checkout <ArrowRight size={17} />
+</Link>
 
-              <p className="mt-3 text-center text-xs leading-5 text-gray-400">
-                Checkout and delivery options will be enabled in Step 31.
-              </p>
+<p className="mt-3 text-center text-xs leading-5 text-gray-400">
+  Secure checkout · Cash on Delivery available
+</p>
+
 
               <Link
                 to="/shop"

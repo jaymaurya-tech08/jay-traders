@@ -1,8 +1,12 @@
 
+from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
-from .views import AdminOrderViewSet
-
+from .views import (
+    AdminOrderViewSet,
+    CheckoutView,
+    CustomerOrderViewSet,
+)
 
 router = DefaultRouter()
 
@@ -12,4 +16,13 @@ router.register(
     basename="admin-orders",
 )
 
-urlpatterns = router.urls
+router.register(
+    "my-orders",
+    CustomerOrderViewSet,
+    basename="customer-orders",
+)
+
+urlpatterns = [
+    path("checkout/", CheckoutView.as_view(), name="checkout"),
+    path("", include(router.urls)),
+]

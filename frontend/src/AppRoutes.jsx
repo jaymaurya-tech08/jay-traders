@@ -28,6 +28,9 @@ import AdminOrders from "./pages/admin/orders/AdminOrders";
 import Cart from "./pages/storefront/Cart";
 import StorefrontLayout from "./layouts/StorefrontLayout";
 import Wishlist from "./pages/storefront/Wishlist";
+import Checkout from "./pages/storefront/Checkout";
+import OrderSuccess from "./pages/storefront/OrderSuccess";
+
 function AppRoutes() {
   return (
     <BrowserRouter>
@@ -65,9 +68,14 @@ function AppRoutes() {
   <Route path="/wishlist" element={<Wishlist />} />
 </Route>
         {/* Protected customer pages */}
-        <Route element={<ProtectedRoute />}>
-          <Route path="/account" element={<Profile />} />
-        </Route>
+        
+          
+          <Route element={<ProtectedRoute />}>
+  <Route path="/account" element={<Profile />} />
+  <Route path="/checkout" element={<Checkout />} />
+  <Route path="/order-success" element={<OrderSuccess />} />
+</Route>
+       
 
         {/* Protected administrator pages */}
         <Route element={<AdminRoute />}>
