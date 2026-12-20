@@ -17,3 +17,19 @@ export const updateAdminOrder = async (id, data) => {
   const response = await api.patch(`${ORDERS_URL}${id}/`, data);
   return response.data;
 };
+export const getAdminShipment = async (orderId) => {
+  const response = await api.get(
+    `${ORDERS_URL}${orderId}/shipment/`
+  );
+
+  return response.data;
+};
+
+export const updateAdminShipment = async (orderId, data) => {
+  const response = await api.patch(
+    `${ORDERS_URL}${orderId}/shipment/`,
+    data
+  );
+
+  return response.data;
+};

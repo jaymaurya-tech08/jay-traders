@@ -15,6 +15,7 @@ import {
   getAdminOrders,
   updateAdminOrder,
 } from "../../../services/adminOrders";
+import ShipmentManager from "./ShipmentManager";
 
 const STATUS_OPTIONS = [
   "pending",
@@ -651,6 +652,43 @@ function AdminOrders() {
                   Created: {formatDate(selectedOrder.created_at)}
                 </p>
               </section>
+              {/* Shipment management */}
+<ShipmentManager
+  order={selectedOrder}
+  onUpdated={(shipment) => {
+    setSelectedOrder((current) => ({
+      ...current,
+      shipment,
+      status:
+        shipment.status === "delivered"
+          ? "delivered"
+          : ["shipped", "out_for_delivery"].includes(
+              shipment.status
+            )
+            ? "shipped"
+            : current.status,
+    }));
+
+    setOrders((current) =>
+      current.map((item) =>
+        item.id === selectedOrder.id
+          ? {
+              ...item,
+              shipment,
+              status:
+                shipment.status === "delivered"
+                  ? "delivered"
+                  : ["shipped", "out_for_delivery"].includes(
+                      shipment.status
+                    )
+                    ? "shipped"
+                    : item.status,
+            }
+          : item
+      )
+    );
+  }}
+/>
             </div>
           </div>
         </div>

@@ -148,3 +148,69 @@ class OrderItem(models.Model):
 
     def __str__(self):
         return f"{self.product_name} ({self.quantity})"
+class Shipment(models.Model):
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        PACKED = "packed", "Packed"
+        SHIPPED = "shipped", "Shipped"
+        OUT_FOR_DELIVERY = "out_for_delivery", "Out for Delivery"
+        DELIVERED = "delivered", "Delivered"
+        EXCEPTION = "exception", "Delivery Exception"
+        RETURNED = "returned", "Returned"
+
+    order = models.OneToOneField(
+        Order,
+        on_delete=models.CASCADE,
+        related_name="shipment",
+    )
+
+    carrier = models.CharField(max_length=100, blank=True)
+    tracking_number = models.CharField(max_length=150, blank=True)
+    tracking_url = models.URLField(max_length=500, blank=True)
+
+    status = models.CharField(
+        max_length=30,
+        choices=Status.choices,
+        default=Status.PENDING,
+        db_index=True,
+    )
+
+    estimated_delivery = models.DateField(null=True, blank=True)
+    shipped_at = models.DateTimeField(null=True, blank=True)
+    delivered_at = models.DateTimeField(null=True, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-updated_at"]
+
+    def __str__(self):
+        return f"Shipment for {self.order.order_number}"
+
+
+class TrackingEvent(models.Model):
+
+    shipment = models.ForeignKey(
+        Shipment,
+        on_delete=models.CASCADE,
+        related_name="events",
+    )
+
+    status = models.CharField(
+        max_length=30,
+        choices=Shipment.Status.choices,
+    )
+
+    description = models.CharField(max_length=500)
+
+    location = models.CharField(max_length=200, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+
+    def __str__(self):
+        return f"{self.shipment.order.order_number} - {self.status}"

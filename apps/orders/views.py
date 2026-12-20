@@ -5,18 +5,22 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404
 
 from rest_framework import filters, mixins, status, viewsets
-from rest_framework.permissions import IsAdminUser, IsAuthenticated
+from rest_framework.decorators import action
 from rest_framework.pagination import PageNumberPagination
+from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.cart.models import Cart
 from apps.catalog.models import Product
-from .models import Order, OrderItem
+
+from .models import Order, OrderItem, Shipment, TrackingEvent
+
 from .serializers import (
     AdminOrderSerializer,
     CheckoutSerializer,
     CustomerOrderSerializer,
+    ShipmentSerializer,
 )
 
 
@@ -56,20 +60,67 @@ class AdminOrderViewSet(
         queryset = (
             Order.objects
             .select_related("customer")
-            .prefetch_related("items")
+            .prefetch_related(
+                "items",
+                "shipment__events",
+            )
             .all()
         )
 
         status_value = self.request.query_params.get("status")
-        payment_status = self.request.query_params.get("payment_status")
+        payment_status = self.request.query_params.get(
+            "payment_status"
+        )
 
         if status_value:
             queryset = queryset.filter(status=status_value)
 
         if payment_status:
-            queryset = queryset.filter(payment_status=payment_status)
+            queryset = queryset.filter(
+                payment_status=payment_status
+            )
 
         return queryset
+
+    @action(
+        detail=True,
+        methods=["get", "patch"],
+        url_path="shipment",
+    )
+    def shipment(self, request, pk=None):
+        """
+        Retrieve or update shipment information for an order.
+        Admin/staff access only.
+        """
+        order = self.get_object()
+
+        shipment, created = Shipment.objects.get_or_create(
+            order=order,
+        )
+
+        if created:
+            TrackingEvent.objects.create(
+                shipment=shipment,
+                status=Shipment.Status.PENDING,
+                description="Shipment record created.",
+            )
+
+        if request.method == "GET":
+            return Response(
+                ShipmentSerializer(shipment).data
+            )
+
+        with transaction.atomic():
+            serializer = ShipmentSerializer(
+                shipment,
+                data=request.data,
+                partial=True,
+            )
+
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+
+        return Response(serializer.data)
 
 
 class CheckoutView(APIView):
@@ -107,13 +158,16 @@ class CheckoutView(APIView):
         subtotal = Decimal("0.00")
         order_lines = []
 
-        # Lock products and validate stock before creating the order.
+        # Lock products and validate availability and stock.
         for cart_item in cart_items:
             product = Product.objects.select_for_update().get(
                 pk=cart_item.product_id
             )
 
-            if not product.is_active or not product.category.is_active:
+            if (
+                not product.is_active
+                or not product.category.is_active
+            ):
                 return Response(
                     {
                         "detail": (
@@ -203,6 +257,21 @@ class CheckoutView(APIView):
             customer_note=data.get("customer_note", ""),
         )
 
+        # Create the shipment and its initial tracking event.
+        shipment = Shipment.objects.create(
+            order=order,
+            status=Shipment.Status.PENDING,
+        )
+
+        TrackingEvent.objects.create(
+            shipment=shipment,
+            status=Shipment.Status.PENDING,
+            description=(
+                "Your order has been placed successfully."
+            ),
+        )
+
+        # Create order items and reduce product stock.
         for line in order_lines:
             OrderItem.objects.create(
                 order=order,
@@ -214,8 +283,11 @@ class CheckoutView(APIView):
             )
 
             line["product"].stock_quantity -= line["quantity"]
-            line["product"].save(update_fields=["stock_quantity"])
+            line["product"].save(
+                update_fields=["stock_quantity"]
+            )
 
+        # Clear cart only after successful order creation.
         cart.items.all().delete()
 
         return Response(
@@ -241,6 +313,9 @@ class CustomerOrderViewSet(
         return (
             Order.objects
             .filter(customer=self.request.user)
-            .prefetch_related("items")
+            .prefetch_related(
+                "items",
+                "shipment__events",
+            )
             .order_by("-created_at")
         )
