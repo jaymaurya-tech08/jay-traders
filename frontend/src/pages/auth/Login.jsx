@@ -23,10 +23,21 @@ function Login() {
     setLoading(true);
 
     try {
-      await login(email, password);
-      navigate("/account", { replace: true });
+      const response = await login(email, password);
+      const loggedInUser = response.user;
+
+      const isAdmin =
+        loggedInUser?.is_staff === true ||
+        loggedInUser?.is_superuser === true;
+
+      if (isAdmin) {
+        navigate("/admin", { replace: true });
+      } else {
+        navigate("/account/dashboard", { replace: true });
+      }
     } catch (err) {
       const data = err.response?.data;
+
       setError(
         data?.detail ||
         data?.non_field_errors?.[0] ||
@@ -54,6 +65,7 @@ function Login() {
           <label className="mb-2 block text-sm font-semibold text-brand">
             Email Address
           </label>
+
           <input
             type="email"
             required
@@ -69,7 +81,11 @@ function Login() {
             <label className="text-sm font-semibold text-brand">
               Password
             </label>
-            <Link to="/forgot-password" className="text-xs font-semibold text-accent hover:underline">
+
+            <Link
+              to="/forgot-password"
+              className="text-xs font-semibold text-accent hover:underline"
+            >
               Forgot password?
             </Link>
           </div>
@@ -102,7 +118,10 @@ function Login() {
 
       <p className="mt-7 text-center text-sm text-text-secondary">
         Don't have an account?{" "}
-        <Link to="/register" className="font-bold text-accent hover:underline">
+        <Link
+          to="/register"
+          className="font-bold text-accent hover:underline"
+        >
           Create Account
         </Link>
       </p>
