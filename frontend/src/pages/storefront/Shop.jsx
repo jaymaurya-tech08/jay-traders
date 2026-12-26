@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   Search,
   SlidersHorizontal,
@@ -19,12 +20,15 @@ import {
 const PAGE_SIZE = 12;
 
 export default function Shop() {
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const search = searchParams.get("search") || "";
+  const category = searchParams.get("category") || "";
+
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [brands, setBrands] = useState([]);
 
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("");
   const [brand, setBrand] = useState("");
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
@@ -39,8 +43,46 @@ export default function Shop() {
 
   const totalPages = Math.ceil(totalCount / PAGE_SIZE);
 
-  // Load categories and brands
+  // Update URL search parameter.
+  const setSearch = (value) => {
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+
+        if (value.trim()) {
+          next.set("search", value);
+        } else {
+          next.delete("search");
+        }
+
+        return next;
+      },
+      { replace: true }
+    );
+  };
+
+  // Update URL category parameter.
+  const setCategory = (value) => {
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+
+        if (value) {
+          next.set("category", value);
+        } else {
+          next.delete("category");
+        }
+
+        return next;
+      },
+      { replace: true }
+    );
+  };
+
+  // Load categories and brands.
   useEffect(() => {
+    let cancelled = false;
+
     const loadOptions = async () => {
       try {
         const [categoryData, brandData] = await Promise.all([
@@ -48,26 +90,38 @@ export default function Shop() {
           getBrands(),
         ]);
 
-        setCategories(
-          Array.isArray(categoryData)
-            ? categoryData
-            : categoryData.results || []
-        );
+        if (!cancelled) {
+          setCategories(
+            Array.isArray(categoryData)
+              ? categoryData
+              : categoryData.results || []
+          );
 
-        setBrands(
-          Array.isArray(brandData)
-            ? brandData
-            : brandData.results || []
-        );
+          setBrands(
+            Array.isArray(brandData)
+              ? brandData
+              : brandData.results || []
+          );
+        }
       } catch (err) {
-        console.error("Catalogue options error:", err);
+        if (!cancelled) {
+          console.error("Catalogue options error:", err);
+        }
       }
     };
 
     loadOptions();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  // Load products whenever filters or page change
+  // Reset pagination when URL or filters change.
+  // This is handled by the filter update functions below,
+  // rather than synchronizing URL state inside an effect.
+
+  // Load products whenever filters or page change.
   useEffect(() => {
     let cancelled = false;
 
@@ -104,7 +158,6 @@ export default function Shop() {
         const data = await getProducts(params);
 
         if (!cancelled) {
-          // Paginated Django REST Framework response
           if (Array.isArray(data)) {
             setProducts(data);
             setTotalCount(data.length);
@@ -124,7 +177,9 @@ export default function Shop() {
           );
         }
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     };
 
@@ -145,9 +200,10 @@ export default function Shop() {
     page,
   ]);
 
+  // Clear all filters.
   const clearFilters = () => {
-    setSearch("");
-    setCategory("");
+    setSearchParams({}, { replace: true });
+
     setBrand("");
     setMinPrice("");
     setMaxPrice("");
@@ -156,6 +212,7 @@ export default function Shop() {
     setPage(1);
   };
 
+  // Update a filter and return to page one.
   const updateFilter = (setter, value) => {
     setter(value);
     setPage(1);
@@ -168,7 +225,6 @@ export default function Shop() {
 
   return (
     <main className="min-h-screen bg-[#fafafa]">
-
       {/* Shop hero */}
       <section className="bg-brand px-5 py-16 text-white md:py-24">
         <div className="mx-auto max-w-7xl">
@@ -190,7 +246,6 @@ export default function Shop() {
       </section>
 
       <section className="mx-auto max-w-7xl px-5 py-10 md:py-14">
-
         {/* Heading and search */}
         <div className="mb-8 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
           <div>
@@ -242,7 +297,6 @@ export default function Shop() {
         </div>
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[240px_1fr]">
-
           {/* Sidebar filters */}
           <aside className="h-fit rounded-2xl border border-gray-200 bg-white p-5">
             <div className="mb-5 flex items-center justify-between">
@@ -410,7 +464,9 @@ export default function Shop() {
                   <div className="mt-12 flex flex-wrap items-center justify-center gap-2">
                     <button
                       disabled={page <= 1}
-                      onClick={() => setPage((current) => current - 1)}
+                      onClick={() =>
+                        setPage((current) => current - 1)
+                      }
                       className="flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-700 transition hover:border-gray-900 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <ChevronLeft size={16} />
@@ -451,7 +507,9 @@ export default function Shop() {
 
                     <button
                       disabled={page >= totalPages}
-                      onClick={() => setPage((current) => current + 1)}
+                      onClick={() =>
+                        setPage((current) => current + 1)
+                      }
                       className="flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-700 transition hover:border-gray-900 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       Next

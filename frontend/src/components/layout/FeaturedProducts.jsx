@@ -1,65 +1,56 @@
 
+import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
+
 import Container from "../ui/Container";
 import SectionHeading from "../common/SectionHeading";
-import ProductCard from "../ui/ProductCard";
-
-const products = [
-  {
-    id: 1,
-    name: "Premium Wireless Headphones",
-    slug: "premium-wireless-headphones",
-    category: "Electronics",
-    price: 2499,
-    originalPrice: 3499,
-    rating: 4.8,
-    reviews: 124,
-    badge: "Best Value",
-    image:
-      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=700&auto=format&fit=crop&q=85",
-  },
-  {
-    id: 2,
-    name: "Classic Everyday Sneakers",
-    slug: "classic-everyday-sneakers",
-    category: "Fashion",
-    price: 1899,
-    originalPrice: 2499,
-    rating: 4.6,
-    reviews: 86,
-    badge: "Popular",
-    image:
-      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=700&auto=format&fit=crop&q=85",
-  },
-  {
-    id: 3,
-    name: "Minimal Ceramic Table Lamp",
-    slug: "minimal-ceramic-table-lamp",
-    category: "Home & Living",
-    price: 1499,
-    originalPrice: 1999,
-    rating: 4.7,
-    reviews: 53,
-    badge: "New",
-    image:
-      "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=700&auto=format&fit=crop&q=85",
-  },
-  {
-    id: 4,
-    name: "Luxury Skincare Essentials",
-    slug: "luxury-skincare-essentials",
-    category: "Beauty",
-    price: 999,
-    originalPrice: 1299,
-    rating: 4.5,
-    reviews: 72,
-    badge: "",
-    image:
-      "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=700&auto=format&fit=crop&q=85",
-  },
-];
+import ProductCard from "../shop/ProductCard";
+import { getProducts } from "../../services/catalog";
 
 function FeaturedProducts() {
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadProducts = async () => {
+      try {
+        const data = await getProducts({
+          featured: "true",
+          page_size: 4,
+          ordering: "-created_at",
+        });
+
+        const results = Array.isArray(data)
+          ? data
+          : data.results || [];
+
+        if (!cancelled) {
+          setProducts(results);
+        }
+      } catch (err) {
+        console.error("Featured products error:", err);
+
+        if (!cancelled) {
+          setError("Featured products could not be loaded.");
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadProducts();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <section className="section-spacing bg-ivory">
       <Container>
@@ -67,23 +58,53 @@ function FeaturedProducts() {
           <SectionHeading
             eyebrow="Handpicked for You"
             title="Featured Products"
-            description="Explore some of our selected products, chosen to bring quality and value to your everyday shopping."
+            description="Explore selected products from the JAY TRADERS collection."
           />
 
-          <a
-            href="/shop"
+          <Link
+            to="/shop"
             className="inline-flex items-center gap-2 text-sm font-semibold text-brand transition hover:text-accent"
           >
             Explore All Products
             <ArrowRight size={17} />
-          </a>
+          </Link>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        {loading ? (
+          <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <div
+                key={index}
+                className="aspect-[4/5] animate-pulse rounded-2xl bg-gray-200"
+              />
+            ))}
+          </div>
+        ) : error ? (
+          <p className="mt-10 rounded-xl bg-white p-6 text-center text-sm text-red-600">
+            {error}
+          </p>
+        ) : products.length > 0 ? (
+          <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {products.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        ) : (
+          <div className="mt-10 rounded-2xl border border-dashed border-gray-300 bg-white px-5 py-12 text-center">
+            <h3 className="font-semibold text-gray-900">
+              Featured products coming soon
+            </h3>
+            <p className="mt-2 text-sm text-gray-500">
+              Products marked as featured in the admin dashboard will appear here.
+            </p>
+            <Link
+              to="/shop"
+              className="mt-5 inline-flex rounded-xl bg-gray-900 px-5 py-3 text-sm font-semibold text-white"
+            >
+              Browse all products
+            </Link>
+          </div>
+        )}
       </Container>
     </section>
   );
