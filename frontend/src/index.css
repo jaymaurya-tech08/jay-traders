@@ -2,7 +2,7 @@
 @import "tailwindcss";
 
 /* =================================
-   JAY TRADERS - DESIGN SYSTEM
+   JAY TRADERS - RESPONSIVE DESIGN
 ================================= */
 
 @theme {
@@ -46,13 +46,21 @@
 }
 
 html {
+  min-width: 320px;
   scroll-behavior: smooth;
+  scroll-padding-top: 90px;
 }
 
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  overflow-x: hidden;
+}
+
+#root {
+  min-height: 100vh;
+  width: 100%;
 }
 
 button,
@@ -66,13 +74,29 @@ button {
   cursor: pointer;
 }
 
+button:disabled {
+  cursor: not-allowed;
+}
+
 a {
   color: inherit;
   text-decoration: none;
 }
 
+img,
+video,
+svg {
+  max-width: 100%;
+}
+
 img {
   display: block;
+}
+
+input,
+textarea,
+select {
+  min-width: 0;
   max-width: 100%;
 }
 
@@ -80,6 +104,8 @@ img {
   background: #c49a50;
   color: #111827;
 }
+
+/* Shared content container */
 
 .container-width {
   width: min(100% - 40px, 1280px);
@@ -90,12 +116,64 @@ img {
   padding-block: 80px;
 }
 
-@media (max-width: 768px) {
+/* Prevent grid and flex children from forcing overflow */
+
+.min-w-0 {
+  min-width: 0;
+}
+
+/* Better keyboard accessibility */
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid #c49a50;
+  outline-offset: 3px;
+}
+
+/* Tablet */
+
+@media (max-width: 1023px) {
+  .section-spacing {
+    padding-block: 64px;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 767px) {
   .container-width {
     width: min(100% - 32px, 1280px);
   }
 
   .section-spacing {
-    padding-block: 52px;
+    padding-block: 48px;
+  }
+}
+
+/* Very small mobile screens */
+
+@media (max-width: 374px) {
+  .container-width {
+    width: calc(100% - 24px);
+  }
+
+  .section-spacing {
+    padding-block: 40px;
+  }
+}
+
+/* Respect reduced-motion preferences */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

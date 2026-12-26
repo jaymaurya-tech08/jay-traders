@@ -13,12 +13,6 @@ import {
 import { useCart } from "../../context/CartContext";
 import { useWishlist } from "../../context/WishlistContext";
 
-const navigation = [
-  { name: "Home", href: "/" },
-  { name: "Shop", href: "/shop" },
-  { name: "Categories", href: "/shop" },
-];
-
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -39,20 +33,32 @@ function Header() {
     setMenuOpen(false);
   };
 
+  const closeMenu = () => setMenuOpen(false);
+
+  const iconClass =
+    "relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-brand transition hover:bg-ivory hover:text-accent";
+
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-white">
       <div className="container-width">
-        <div className="flex min-h-20 items-center justify-between gap-5">
-          <Link to="/" className="shrink-0">
-            <span className="block text-2xl font-extrabold tracking-tight text-brand">
+        {/* Main header row */}
+        <div className="flex min-h-[68px] items-center justify-between gap-2 sm:min-h-[76px] sm:gap-4">
+          {/* Brand */}
+          <Link
+            to="/"
+            onClick={closeMenu}
+            className="min-w-0 shrink-0"
+          >
+            <span className="block whitespace-nowrap text-lg font-extrabold tracking-tight text-brand sm:text-2xl">
               JAY <span className="text-accent">TRADERS</span>
             </span>
 
-            <span className="text-[10px] font-medium uppercase tracking-[0.25em] text-text-secondary">
+            <span className="block text-[8px] font-medium uppercase tracking-[0.2em] text-text-secondary sm:text-[10px] sm:tracking-[0.25em]">
               Your Trusted Store
             </span>
           </Link>
 
+          {/* Desktop search */}
           <form
             onSubmit={handleSearch}
             className="hidden max-w-md flex-1 items-center rounded-button border border-border bg-ivory px-4 py-2.5 md:flex"
@@ -62,19 +68,24 @@ function Header() {
               placeholder="Search products..."
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              className="w-full bg-transparent text-sm outline-none placeholder:text-text-secondary"
+              className="w-full bg-transparent text-sm outline-none"
             />
 
-            <button type="submit" aria-label="Search products">
+            <button
+              type="submit"
+              aria-label="Search products"
+              className="flex h-8 w-8 shrink-0 items-center justify-center"
+            >
               <Search size={19} className="text-brand" />
             </button>
           </form>
 
-          <div className="flex items-center gap-4">
+          {/* Actions */}
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <Link
               to="/account"
               aria-label="My account"
-              className="hidden text-brand transition hover:text-accent sm:block"
+              className={`${iconClass} hidden sm:flex`}
             >
               <UserRound size={21} />
             </Link>
@@ -82,12 +93,12 @@ function Header() {
             <Link
               to="/wishlist"
               aria-label={`Wishlist, ${wishlistCount} items`}
-              className="relative hidden text-brand transition hover:text-accent sm:block"
+              className={`${iconClass} hidden sm:flex`}
             >
               <Heart size={21} />
 
               {wishlistCount > 0 && (
-                <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+                <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
                   {wishlistCount > 99 ? "99+" : wishlistCount}
                 </span>
               )}
@@ -96,12 +107,12 @@ function Header() {
             <Link
               to="/cart"
               aria-label={`Shopping cart, ${totalItems} items`}
-              className="relative text-brand transition hover:text-accent"
+              className={iconClass}
             >
-              <ShoppingBag size={22} />
+              <ShoppingBag size={21} />
 
               {totalItems > 0 && (
-                <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold text-white">
+                <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold text-white">
                   {totalItems > 99 ? "99+" : totalItems}
                 </span>
               )}
@@ -112,79 +123,75 @@ function Header() {
               onClick={() => setMenuOpen((current) => !current)}
               aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}
-              className="text-brand md:hidden"
+              aria-controls="mobile-navigation"
+              className={`${iconClass} md:hidden`}
             >
-              {menuOpen ? <X size={24} /> : <Menu size={24} />}
+              {menuOpen ? <X size={23} /> : <Menu size={23} />}
             </button>
           </div>
         </div>
 
+        {/* Desktop navigation */}
         <nav className="hidden items-center gap-9 pb-4 md:flex">
-          {navigation.map((item) => (
-            <Link
-              key={item.name}
-              to={item.href}
-              className="text-sm font-medium text-text-secondary transition hover:text-accent"
-            >
-              {item.name}
-            </Link>
-          ))}
+          <Link
+            to="/"
+            className="text-sm font-medium text-text-secondary transition hover:text-accent"
+          >
+            Home
+          </Link>
+
+          <Link
+            to="/shop"
+            className="text-sm font-medium text-text-secondary transition hover:text-accent"
+          >
+            Shop
+          </Link>
         </nav>
 
+        {/* Mobile navigation */}
         {menuOpen && (
-          <nav className="border-t border-border py-4 md:hidden">
+          <nav
+            id="mobile-navigation"
+            className="border-t border-border py-4 md:hidden"
+          >
             <form
               onSubmit={handleSearch}
-              className="mb-4 flex items-center rounded-button border border-border bg-ivory px-4 py-3"
+              className="mb-4 flex min-h-12 items-center rounded-button border border-border bg-ivory px-3"
             >
               <input
                 type="search"
                 placeholder="Search products..."
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                className="w-full bg-transparent text-sm outline-none"
+                className="w-full bg-transparent px-1 text-base outline-none"
               />
 
-              <button type="submit" aria-label="Search products">
+              <button
+                type="submit"
+                aria-label="Search products"
+                className="flex h-10 w-10 shrink-0 items-center justify-center"
+              >
                 <Search size={19} className="text-brand" />
               </button>
             </form>
 
             <div className="flex flex-col">
-              {navigation.map((item) => (
+              {[
+                { label: "Home", to: "/" },
+                { label: "Shop All Products", to: "/shop" },
+                { label: "My Account", to: "/account" },
+                { label: `Wishlist (${wishlistCount})`, to: "/wishlist" },
+                { label: `Shopping Cart (${totalItems})`, to: "/cart" },
+              ].map((item) => (
                 <Link
-                  key={item.name}
-                  to={item.href}
-                  onClick={() => setMenuOpen(false)}
-                  className="border-b border-border py-3 text-sm font-medium text-brand transition hover:text-accent"
+                  key={item.to}
+                  to={item.to}
+                  onClick={closeMenu}
+                  className="flex min-h-12 items-center border-b border-border py-3 text-sm font-medium text-brand transition hover:text-accent"
                 >
-                  {item.name}
+                  {item.label}
                 </Link>
               ))}
-
-              <Link
-                to="/account"
-                onClick={() => setMenuOpen(false)}
-                className="border-b border-border py-3 text-sm font-medium text-brand"
-              >
-                My Account
-              </Link>
-
-              <Link
-                to="/wishlist"
-                onClick={() => setMenuOpen(false)}
-                className="border-b border-border py-3 text-sm font-semibold text-brand"
-              >
-                Wishlist ({wishlistCount})
-              </Link>
-
-              <Link
-                to="/cart"
-                onClick={() => setMenuOpen(false)}
-                className="border-b border-border py-3 text-sm font-semibold text-brand"
-              >
-                Shopping Cart ({totalItems})
-              </Link>
             </div>
           </nav>
         )}
